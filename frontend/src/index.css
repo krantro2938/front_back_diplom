@@ -1,0 +1,94 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Theme variables (space-separated RGB so Tailwind opacity modifiers work) ── */
+:root {
+  /* Dark theme — default */
+  --bg-base:    10 10 10;
+  --bg-surface: 17 17 17;
+  --bg-card:    25 25 25;
+  --bg-hover:   33 33 33;
+  --bg-border:  42 42 42;
+
+  --ink-primary:   232 232 232;
+  --ink-secondary: 160 160 160;
+  --ink-muted:     107 107 107;
+
+  --accent:       129 140 248;
+  --accent-hover: 165 180 252;
+}
+
+:root.light {
+  /* Light theme */
+  --bg-base:    250 250 249;
+  --bg-surface: 255 255 255;
+  --bg-card:    255 255 255;
+  --bg-hover:   245 245 244;
+  --bg-border:  231 229 228;
+
+  --ink-primary:   28 25 23;
+  --ink-secondary: 82 82 82;
+  --ink-muted:     168 162 158;
+
+  --accent:       99 102 241;
+  --accent-hover: 79 70 229;
+}
+
+@layer base {
+  * { box-sizing: border-box; }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-bg-base text-ink-primary font-sans;
+    margin: 0;
+    padding: 0;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track  { @apply bg-bg-base; }
+  ::-webkit-scrollbar-thumb  { @apply bg-bg-border rounded-full; }
+  ::-webkit-scrollbar-thumb:hover { @apply bg-ink-muted; }
+}
+
+@layer components {
+  .input-field {
+    @apply w-full bg-bg-card border border-bg-border rounded-xl px-4 py-3 text-ink-primary placeholder-ink-muted
+           focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent/30
+           transition-all duration-200 text-sm;
+  }
+
+  .btn-primary {
+    @apply bg-accent hover:bg-accent-hover text-white font-semibold rounded-xl px-5 py-2.5 text-sm
+           transition-all duration-200 flex items-center gap-2 justify-center
+           disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+
+  .btn-secondary {
+    @apply bg-bg-card hover:bg-bg-hover border border-bg-border text-ink-primary font-medium rounded-xl px-5 py-2.5 text-sm
+           transition-all duration-200 flex items-center gap-2 justify-center;
+  }
+
+  .btn-ghost {
+    @apply text-ink-secondary hover:text-ink-primary hover:bg-bg-hover rounded-xl px-3 py-2 text-sm
+           transition-all duration-200 flex items-center gap-2;
+  }
+
+  .btn-danger {
+    @apply bg-red-500/10 hover:bg-red-500/20 text-red-500 border border-red-500/20 font-medium rounded-xl px-5 py-2.5 text-sm
+           transition-all duration-200 flex items-center gap-2 justify-center;
+  }
+
+  .card {
+    @apply bg-bg-card border border-bg-border rounded-2xl;
+  }
+
+  .section-label {
+    @apply text-xs font-semibold uppercase tracking-widest text-ink-muted;
+  }
+}
