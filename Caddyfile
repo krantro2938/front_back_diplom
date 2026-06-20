@@ -1,16 +1,16 @@
 # Add this block to your existing Caddyfile on the VPS.
-# Backend runs on 127.0.0.1:5000, frontend on 127.0.0.1:8080.
+# Caddy, backend, and frontend must all be on the same Docker network (see setup below).
 
 librarium.aansl.com {
     handle /api/* {
-        reverse_proxy localhost:5000
+        reverse_proxy backend:5000
     }
 
     handle /swagger* {
-        reverse_proxy localhost:5000
+        reverse_proxy backend:5000
     }
 
     handle {
-        reverse_proxy localhost:8080
+        reverse_proxy frontend:80
     }
 }

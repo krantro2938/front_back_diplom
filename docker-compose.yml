@@ -1,8 +1,6 @@
 services:
   backend:
     image: ghcr.io/aladni0806/librarium-backend:latest
-    ports:
-      - "127.0.0.1:5000:5000"
     volumes:
       - db_data:/app/data
     environment:
@@ -10,13 +8,19 @@ services:
       - Jwt__Key=${JWT_KEY}
       - Jwt__Issuer=LibraryAPI
       - Jwt__Audience=LibraryApp
+    networks:
+      - web
     restart: unless-stopped
 
   frontend:
     image: ghcr.io/aladni0806/librarium-frontend:latest
-    ports:
-      - "127.0.0.1:8080:80"
+    networks:
+      - web
     restart: unless-stopped
 
 volumes:
   db_data:
+
+networks:
+  web:
+    external: true
