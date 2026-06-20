@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react'
 import StatusBadge from './StatusBadge'
 import { StarDisplay } from './StarRating'
 import { booksApi } from '../services/api'
+import { useLang } from '../context/LangContext'
 
 const COVER_COLORS = [
   'from-violet-900/60 to-purple-900/40',
@@ -22,6 +23,7 @@ function hashColor(str) {
 
 export default function BookCard({ book, onDelete, onEdit }) {
   const navigate = useNavigate()
+  const { t } = useLang()
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef(null)
 
@@ -36,12 +38,12 @@ export default function BookCard({ book, onDelete, onEdit }) {
   async function handleDelete(e) {
     e.stopPropagation()
     setMenuOpen(false)
-    if (!confirm(`Remove "${book.title}" from your library?`)) return
+    if (!confirm(t('bookCard.confirmRemove', { title: book.title }))) return
     try {
       await booksApi.delete(book.id)
       onDelete?.(book.id)
     } catch {
-      alert('Failed to delete book.')
+      alert(t('bookCard.failedDelete'))
     }
   }
 
@@ -59,7 +61,6 @@ export default function BookCard({ book, onDelete, onEdit }) {
       onClick={() => navigate(`/books/${book.id}`)}
       className="card group cursor-pointer hover:border-bg-hover hover:bg-bg-hover/30 transition-all duration-200 flex flex-col overflow-hidden animate-fade-in"
     >
-      {/* Cover */}
       <div className={`relative h-44 bg-gradient-to-br ${gradient} flex-shrink-0 overflow-hidden`}>
         {book.coverUrl ? (
           <img
@@ -74,7 +75,6 @@ export default function BookCard({ book, onDelete, onEdit }) {
             <p className="text-white/40 text-xs text-center font-medium leading-snug line-clamp-3">{book.title}</p>
           </div>
         )}
-        {/* Menu */}
         <div ref={menuRef} className="absolute top-2 right-2" onClick={(e) => e.stopPropagation()}>
           <button
             onClick={() => setMenuOpen((v) => !v)}
@@ -85,15 +85,14 @@ export default function BookCard({ book, onDelete, onEdit }) {
           {menuOpen && (
             <div className="absolute right-0 top-8 w-40 card shadow-xl z-20 overflow-hidden animate-slide-up">
               <button onClick={handleEdit} className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm text-ink-secondary hover:text-ink-primary hover:bg-bg-hover transition-colors">
-                <Edit3 size={14} /> Edit
+                <Edit3 size={14} /> {t('bookCard.edit')}
               </button>
               <button onClick={handleDelete} className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm text-red-400 hover:bg-red-500/10 transition-colors">
-                <Trash2 size={14} /> Remove
+                <Trash2 size={14} /> {t('bookCard.remove')}
               </button>
             </div>
           )}
         </div>
-        {/* Progress bar */}
         {book.status === 1 && progress != null && (
           <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-black/40">
             <div className="h-full bg-[#38bdf8] transition-all" style={{ width: `${progress}%` }} />
@@ -101,7 +100,6 @@ export default function BookCard({ book, onDelete, onEdit }) {
         )}
       </div>
 
-      {/* Info */}
       <div className="p-4 flex flex-col gap-2 flex-1">
         <div>
           <h3 className="font-semibold text-ink-primary text-sm leading-snug line-clamp-2 mb-0.5">{book.title}</h3>

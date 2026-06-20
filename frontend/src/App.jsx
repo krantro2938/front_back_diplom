@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import { ThemeProvider } from './context/ThemeContext'
+import { LangProvider } from './context/LangContext'
 import ProtectedRoute from './components/ProtectedRoute'
 import Login from './pages/Login'
 import Register from './pages/Register'
@@ -12,6 +13,7 @@ import BookForm from './pages/BookForm'
 export default function App() {
   return (
     <ThemeProvider>
+    <LangProvider>
     <AuthProvider>
       <BrowserRouter>
         <Routes>
@@ -39,6 +41,7 @@ export default function App() {
         </Routes>
       </BrowserRouter>
     </AuthProvider>
+    </LangProvider>
     </ThemeProvider>
   )
 }

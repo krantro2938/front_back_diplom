@@ -2,17 +2,19 @@ import { NavLink, useNavigate } from 'react-router-dom'
 import { LayoutDashboard, Library, PlusCircle, LogOut, BookMarked, Sun, Moon } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
-
-const navItems = [
-  { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-  { to: '/library',   icon: Library,         label: 'My Library' },
-  { to: '/add',       icon: PlusCircle,      label: 'Add Book' },
-]
+import { useLang } from '../context/LangContext'
 
 export default function Layout({ children }) {
   const { user, logout } = useAuth()
-  const { theme, toggle } = useTheme()
+  const { theme, toggle: toggleTheme } = useTheme()
+  const { lang, toggle: toggleLang, t } = useLang()
   const navigate = useNavigate()
+
+  const navItems = [
+    { to: '/dashboard', icon: LayoutDashboard, label: t('nav.dashboard') },
+    { to: '/library',   icon: Library,         label: t('nav.library') },
+    { to: '/add',       icon: PlusCircle,      label: t('nav.addBook') },
+  ]
 
   function handleLogout() {
     logout()
@@ -32,13 +34,24 @@ export default function Layout({ children }) {
               </div>
               <span className="font-semibold text-ink-primary tracking-tight">Librarium</span>
             </div>
-            <button
-              onClick={toggle}
-              title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="p-1.5 rounded-lg text-ink-muted hover:text-ink-primary hover:bg-bg-hover transition-all duration-150"
-            >
-              {theme === 'dark' ? <Sun size={15} strokeWidth={1.75} /> : <Moon size={15} strokeWidth={1.75} />}
-            </button>
+            <div className="flex items-center gap-1">
+              {/* Language toggle */}
+              <button
+                onClick={toggleLang}
+                title="Switch language"
+                className="px-1.5 py-1 rounded-lg text-ink-muted hover:text-ink-primary hover:bg-bg-hover transition-all duration-150 text-[11px] font-semibold tracking-wide"
+              >
+                {lang === 'en' ? 'RU' : 'EN'}
+              </button>
+              {/* Theme toggle */}
+              <button
+                onClick={toggleTheme}
+                title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                className="p-1.5 rounded-lg text-ink-muted hover:text-ink-primary hover:bg-bg-hover transition-all duration-150"
+              >
+                {theme === 'dark' ? <Sun size={15} strokeWidth={1.75} /> : <Moon size={15} strokeWidth={1.75} />}
+              </button>
+            </div>
           </div>
         </div>
 
@@ -80,7 +93,7 @@ export default function Layout({ children }) {
             className="w-full mt-1 flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-ink-muted hover:text-red-400 hover:bg-red-400/8 transition-all duration-150"
           >
             <LogOut size={15} strokeWidth={1.75} />
-            Sign out
+            {t('nav.signOut')}
           </button>
         </div>
       </aside>

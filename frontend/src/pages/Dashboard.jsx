@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { BookOpen, CheckCircle2, Clock3, TrendingUp, Star, BookMarked, ChevronRight, Layers } from 'lucide-react'
+import { BookOpen, CheckCircle2, TrendingUp, Star, BookMarked, ChevronRight, Layers } from 'lucide-react'
 import { booksApi } from '../services/api'
 import { useAuth } from '../context/AuthContext'
+import { useLang } from '../context/LangContext'
 import StatusBadge from '../components/StatusBadge'
 import Layout from '../components/Layout'
 
@@ -23,6 +24,7 @@ function StatCard({ icon: Icon, label, value, sub, color }) {
 
 export default function Dashboard() {
   const { user } = useAuth()
+  const { t } = useLang()
   const navigate = useNavigate()
   const [stats, setStats] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -36,9 +38,9 @@ export default function Dashboard() {
 
   const greeting = () => {
     const h = new Date().getHours()
-    if (h < 12) return 'Good morning'
-    if (h < 17) return 'Good afternoon'
-    return 'Good evening'
+    if (h < 12) return t('dashboard.greetingMorning')
+    if (h < 17) return t('dashboard.greetingAfternoon')
+    return t('dashboard.greetingEvening')
   }
 
   if (loading) return (
@@ -52,57 +54,54 @@ export default function Dashboard() {
   return (
     <Layout>
       <div className="space-y-8 animate-fade-in">
-        {/* Header */}
         <div>
           <h1 className="text-2xl font-semibold text-ink-primary">
             {greeting()}, {user?.username} 👋
           </h1>
-          <p className="text-ink-muted text-sm mt-1">Here's your reading overview</p>
+          <p className="text-ink-muted text-sm mt-1">{t('dashboard.subtitle')}</p>
         </div>
 
-        {/* Stats Grid */}
         {stats && (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <StatCard
               icon={Layers}
-              label="Total Books"
+              label={t('dashboard.totalBooks')}
               value={stats.total}
               color="bg-accent/10 text-accent"
             />
             <StatCard
               icon={BookOpen}
-              label="Reading Now"
+              label={t('dashboard.readingNow')}
               value={stats.reading}
               color="bg-[#38bdf8]/10 text-[#38bdf8]"
             />
             <StatCard
               icon={CheckCircle2}
-              label="Finished"
+              label={t('dashboard.finished')}
               value={stats.finished}
-              sub={stats.totalPagesRead > 0 ? `${stats.totalPagesRead.toLocaleString()} pages` : undefined}
+              sub={stats.totalPagesRead > 0 ? t('dashboard.pages', { n: stats.totalPagesRead.toLocaleString() }) : undefined}
               color="bg-[#34d399]/10 text-[#34d399]"
             />
             <StatCard
               icon={Star}
-              label="Avg. Rating"
+              label={t('dashboard.avgRating')}
               value={stats.averageRating > 0 ? `${stats.averageRating} ★` : '—'}
-              sub={stats.wantToRead > 0 ? `${stats.wantToRead} on wishlist` : undefined}
+              sub={stats.wantToRead > 0 ? t('dashboard.wishlist', { n: stats.wantToRead }) : undefined}
               color="bg-amber-400/10 text-amber-400"
             />
           </div>
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Recently Added */}
           {stats?.recentlyAdded?.length > 0 && (
             <div className="card p-6">
               <div className="flex items-center justify-between mb-5">
-                <h2 className="font-semibold text-ink-primary">Recently Added</h2>
+                <h2 className="font-semibold text-ink-primary">{t('dashboard.recentlyAdded')}</h2>
                 <button
                   onClick={() => navigate('/library')}
                   className="text-xs text-accent hover:text-accent-hover flex items-center gap-1 transition-colors"
                 >
-                  View all <ChevronRight size={13} />
+                  {t('dashboard.viewAll')} <ChevronRight size={13} />
                 </button>
               </div>
               <div className="space-y-1">
@@ -130,21 +129,21 @@ export default function Dashboard() {
             </div>
           )}
 
-          {/* Genre Breakdown */}
           {stats?.genreBreakdown && Object.keys(stats.genreBreakdown).length > 0 && (
             <div className="card p-6">
-              <h2 className="font-semibold text-ink-primary mb-5">Genre Breakdown</h2>
+              <h2 className="font-semibold text-ink-primary mb-5">{t('dashboard.genreBreakdown')}</h2>
               <div className="space-y-3">
                 {Object.entries(stats.genreBreakdown)
                   .sort(([, a], [, b]) => b - a)
                   .slice(0, 6)
                   .map(([genre, count]) => {
                     const pct = Math.round((count / (stats.total || 1)) * 100)
+                    const label = count === 1 ? t('dashboard.book') : t('dashboard.books')
                     return (
                       <div key={genre}>
                         <div className="flex items-center justify-between mb-1.5">
                           <span className="text-sm text-ink-secondary">{genre}</span>
-                          <span className="text-xs text-ink-muted">{count} book{count !== 1 ? 's' : ''}</span>
+                          <span className="text-xs text-ink-muted">{count} {label}</span>
                         </div>
                         <div className="h-1.5 bg-bg-hover rounded-full overflow-hidden">
                           <div
@@ -160,14 +159,13 @@ export default function Dashboard() {
           )}
         </div>
 
-        {/* Empty state */}
         {stats?.total === 0 && (
           <div className="card p-12 text-center">
             <BookMarked size={40} className="text-bg-border mx-auto mb-4" strokeWidth={1} />
-            <h3 className="font-semibold text-ink-primary mb-2">Your library is empty</h3>
-            <p className="text-ink-muted text-sm mb-6">Start adding books to track your reading journey</p>
+            <h3 className="font-semibold text-ink-primary mb-2">{t('dashboard.empty.title')}</h3>
+            <p className="text-ink-muted text-sm mb-6">{t('dashboard.empty.subtitle')}</p>
             <button onClick={() => navigate('/add')} className="btn-primary mx-auto">
-              Add your first book
+              {t('dashboard.empty.cta')}
             </button>
           </div>
         )}

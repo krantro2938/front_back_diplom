@@ -3,9 +3,11 @@ import { Link, useNavigate } from 'react-router-dom'
 import { BookMarked, Eye, EyeOff } from 'lucide-react'
 import { authApi } from '../services/api'
 import { useAuth } from '../context/AuthContext'
+import { useLang } from '../context/LangContext'
 
 export default function Login() {
   const { login } = useAuth()
+  const { t } = useLang()
   const navigate = useNavigate()
   const [form, setForm] = useState({ email: '', password: '' })
   const [showPw, setShowPw] = useState(false)
@@ -21,7 +23,7 @@ export default function Login() {
       login({ username: data.username, email: data.email }, data.token)
       navigate('/dashboard')
     } catch (err) {
-      setError(err.response?.data?.message || 'Invalid credentials')
+      setError(err.response?.data?.message || t('auth.login.submit'))
     } finally {
       setLoading(false)
     }
@@ -30,18 +32,16 @@ export default function Login() {
   return (
     <div className="min-h-screen bg-bg-base flex items-center justify-center p-4">
       <div className="w-full max-w-md animate-slide-up">
-        {/* Logo */}
         <div className="text-center mb-10">
           <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-accent/15 mb-4">
             <BookMarked size={22} className="text-accent" strokeWidth={1.75} />
           </div>
           <h1 className="text-2xl font-semibold text-ink-primary tracking-tight">Librarium</h1>
-          <p className="text-ink-muted text-sm mt-1.5">Your personal reading sanctuary</p>
+          <p className="text-ink-muted text-sm mt-1.5">{t('auth.login.subtitle')}</p>
         </div>
 
-        {/* Card */}
         <div className="card p-8">
-          <h2 className="text-lg font-semibold text-ink-primary mb-6">Welcome back</h2>
+          <h2 className="text-lg font-semibold text-ink-primary mb-6">{t('auth.login.title')}</h2>
 
           {error && (
             <div className="mb-5 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
@@ -51,23 +51,23 @@ export default function Login() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-ink-secondary mb-1.5">Email</label>
+              <label className="block text-xs font-medium text-ink-secondary mb-1.5">{t('auth.login.email')}</label>
               <input
                 type="email"
                 className="input-field"
-                placeholder="you@example.com"
+                placeholder={t('auth.login.emailPlaceholder')}
                 value={form.email}
                 onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
                 required
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-ink-secondary mb-1.5">Password</label>
+              <label className="block text-xs font-medium text-ink-secondary mb-1.5">{t('auth.login.password')}</label>
               <div className="relative">
                 <input
                   type={showPw ? 'text' : 'password'}
                   className="input-field pr-11"
-                  placeholder="••••••••"
+                  placeholder={t('auth.login.passwordPlaceholder')}
                   value={form.password}
                   onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
                   required
@@ -84,17 +84,17 @@ export default function Login() {
             <button type="submit" disabled={loading} className="btn-primary w-full mt-2">
               {loading ? (
                 <span className="flex items-center gap-2">
-                  <span className="w-4 h-4 border-2 border-bg-base/40 border-t-bg-base rounded-full animate-spin" />
-                  Signing in…
+                  <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  {t('auth.login.submitting')}
                 </span>
-              ) : 'Sign in'}
+              ) : t('auth.login.submit')}
             </button>
           </form>
 
           <p className="text-center text-sm text-ink-muted mt-6">
-            Don't have an account?{' '}
+            {t('auth.login.noAccount')}{' '}
             <Link to="/register" className="text-accent hover:text-accent-hover transition-colors font-medium">
-              Create one
+              {t('auth.login.createOne')}
             </Link>
           </p>
         </div>

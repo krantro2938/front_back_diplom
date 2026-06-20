@@ -2,26 +2,13 @@ import { useEffect, useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Search, SlidersHorizontal, Plus, BookMarked, X } from 'lucide-react'
 import { booksApi } from '../services/api'
+import { useLang } from '../context/LangContext'
 import BookCard from '../components/BookCard'
 import Layout from '../components/Layout'
 
-const STATUS_OPTIONS = [
-  { value: '', label: 'All' },
-  { value: '0', label: 'Want to Read' },
-  { value: '1', label: 'Reading' },
-  { value: '2', label: 'Finished' },
-  { value: '3', label: 'Abandoned' },
-]
-
-const SORT_OPTIONS = [
-  { value: 'dateAdded', label: 'Date Added' },
-  { value: 'title', label: 'Title' },
-  { value: 'author', label: 'Author' },
-  { value: 'rating', label: 'Rating' },
-]
-
 export default function Library() {
   const navigate = useNavigate()
+  const { t } = useLang()
   const [books, setBooks] = useState([])
   const [genres, setGenres] = useState([])
   const [loading, setLoading] = useState(true)
@@ -31,6 +18,21 @@ export default function Library() {
   const [sort, setSort] = useState('dateAdded')
   const [order, setOrder] = useState('desc')
   const [showFilters, setShowFilters] = useState(false)
+
+  const STATUS_OPTIONS = [
+    { value: '', label: t('status.all') },
+    { value: '0', label: t('status.wantToRead') },
+    { value: '1', label: t('status.reading') },
+    { value: '2', label: t('status.finished') },
+    { value: '3', label: t('status.abandoned') },
+  ]
+
+  const SORT_OPTIONS = [
+    { value: 'dateAdded', label: t('sort.dateAdded') },
+    { value: 'title',     label: t('sort.title') },
+    { value: 'author',    label: t('sort.author') },
+    { value: 'rating',    label: t('sort.rating') },
+  ]
 
   const fetchBooks = useCallback(() => {
     setLoading(true)
@@ -49,37 +51,31 @@ export default function Library() {
     booksApi.getGenres().then(({ data }) => setGenres(data)).catch(() => {})
   }, [])
 
-  function handleDelete(id) {
-    setBooks((prev) => prev.filter((b) => b.id !== id))
-  }
-
-  function handleEdit(book) {
-    navigate(`/books/${book.id}/edit`)
-  }
+  function handleDelete(id) { setBooks((prev) => prev.filter((b) => b.id !== id)) }
+  function handleEdit(book) { navigate(`/books/${book.id}/edit`) }
 
   const hasFilters = status !== '' || genre !== ''
+  const bookCountLabel = `${books.length} ${books.length === 1 ? t('library.book') : t('library.books')}`
 
   return (
     <Layout>
       <div className="space-y-6 animate-fade-in">
-        {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-semibold text-ink-primary">My Library</h1>
-            <p className="text-ink-muted text-sm mt-0.5">{books.length} book{books.length !== 1 ? 's' : ''}</p>
+            <h1 className="text-2xl font-semibold text-ink-primary">{t('library.title')}</h1>
+            <p className="text-ink-muted text-sm mt-0.5">{bookCountLabel}</p>
           </div>
           <button onClick={() => navigate('/add')} className="btn-primary">
-            <Plus size={16} /> Add Book
+            <Plus size={16} /> {t('library.addBook')}
           </button>
         </div>
 
-        {/* Search + Filter Bar */}
         <div className="flex items-center gap-3">
           <div className="relative flex-1">
             <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted" />
             <input
               type="text"
-              placeholder="Search by title or author…"
+              placeholder={t('library.searchPlaceholder')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="input-field pl-10"
@@ -95,61 +91,40 @@ export default function Library() {
             className={`btn-secondary flex-shrink-0 ${showFilters || hasFilters ? 'border-accent text-accent' : ''}`}
           >
             <SlidersHorizontal size={15} />
-            Filters
+            {t('library.filters')}
             {hasFilters && <span className="w-1.5 h-1.5 rounded-full bg-accent" />}
           </button>
         </div>
 
-        {/* Filters Panel */}
         {showFilters && (
           <div className="card p-5 animate-slide-up">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               <div>
-                <label className="section-label mb-2 block">Status</label>
-                <select
-                  value={status}
-                  onChange={(e) => setStatus(e.target.value)}
-                  className="input-field"
-                >
-                  {STATUS_OPTIONS.map((o) => (
-                    <option key={o.value} value={o.value}>{o.label}</option>
-                  ))}
+                <label className="section-label mb-2 block">{t('library.status')}</label>
+                <select value={status} onChange={(e) => setStatus(e.target.value)} className="input-field">
+                  {STATUS_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                 </select>
               </div>
               {genres.length > 0 && (
                 <div>
-                  <label className="section-label mb-2 block">Genre</label>
-                  <select
-                    value={genre}
-                    onChange={(e) => setGenre(e.target.value)}
-                    className="input-field"
-                  >
-                    <option value="">All genres</option>
+                  <label className="section-label mb-2 block">{t('library.genre')}</label>
+                  <select value={genre} onChange={(e) => setGenre(e.target.value)} className="input-field">
+                    <option value="">{t('library.allGenres')}</option>
                     {genres.map((g) => <option key={g} value={g}>{g}</option>)}
                   </select>
                 </div>
               )}
               <div>
-                <label className="section-label mb-2 block">Sort by</label>
-                <select
-                  value={sort}
-                  onChange={(e) => setSort(e.target.value)}
-                  className="input-field"
-                >
-                  {SORT_OPTIONS.map((o) => (
-                    <option key={o.value} value={o.value}>{o.label}</option>
-                  ))}
+                <label className="section-label mb-2 block">{t('library.sortBy')}</label>
+                <select value={sort} onChange={(e) => setSort(e.target.value)} className="input-field">
+                  {SORT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                 </select>
               </div>
               <div>
-                <label className="section-label mb-2 block">Order</label>
-                <select
-                  value={order}
-                  onChange={(e) => setOrder(e.target.value)}
-                  className="input-field"
-                >
-                  <option value="desc">Newest first</option>
-                  <option value="asc">Oldest first</option>
+                <label className="section-label mb-2 block">{t('library.order')}</label>
+                <select value={order} onChange={(e) => setOrder(e.target.value)} className="input-field">
+                  <option value="desc">{t('library.newestFirst')}</option>
+                  <option value="asc">{t('library.oldestFirst')}</option>
                 </select>
               </div>
             </div>
@@ -158,13 +133,12 @@ export default function Library() {
                 onClick={() => { setStatus(''); setGenre('') }}
                 className="mt-4 text-xs text-accent hover:text-accent-hover flex items-center gap-1 transition-colors"
               >
-                <X size={12} /> Clear filters
+                <X size={12} /> {t('library.clearFilters')}
               </button>
             )}
           </div>
         )}
 
-        {/* Status Tab Pills */}
         <div className="flex items-center gap-2 overflow-x-auto pb-1">
           {STATUS_OPTIONS.map((o) => (
             <button
@@ -181,7 +155,6 @@ export default function Library() {
           ))}
         </div>
 
-        {/* Grid */}
         {loading ? (
           <div className="flex items-center justify-center h-48">
             <div className="w-6 h-6 border-2 border-bg-border border-t-accent rounded-full animate-spin" />
@@ -189,9 +162,9 @@ export default function Library() {
         ) : books.length === 0 ? (
           <div className="card p-12 text-center">
             <BookMarked size={36} className="text-bg-border mx-auto mb-3" strokeWidth={1} />
-            <p className="text-ink-secondary font-medium mb-1">No books found</p>
+            <p className="text-ink-secondary font-medium mb-1">{t('library.empty.noBooks')}</p>
             <p className="text-ink-muted text-sm">
-              {hasFilters || search ? 'Try adjusting your filters' : 'Add your first book to get started'}
+              {hasFilters || search ? t('library.empty.adjustFilters') : t('library.empty.addFirst')}
             </p>
           </div>
         ) : (

@@ -5,8 +5,9 @@ import { booksApi } from '../services/api'
 import StatusBadge from '../components/StatusBadge'
 import { StarDisplay, StarRating } from '../components/StarRating'
 import Layout from '../components/Layout'
+import { useLang } from '../context/LangContext'
 
-function DetailRow({ icon: Icon, label, value }) {
+function DetailRow({ label, icon: Icon, value }) {
   if (!value) return null
   return (
     <div className="flex items-start gap-3 py-3 border-b border-bg-border last:border-0">
@@ -21,12 +22,13 @@ function DetailRow({ icon: Icon, label, value }) {
 
 function formatDate(val) {
   if (!val) return null
-  return new Date(val).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+  return new Date(val).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })
 }
 
 export default function BookDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const { t } = useLang()
   const [book, setBook] = useState(null)
   const [loading, setLoading] = useState(true)
   const [actionLoading, setActionLoading] = useState(null)
@@ -41,12 +43,12 @@ export default function BookDetail() {
   }, [id, navigate])
 
   async function handleDelete() {
-    if (!confirm(`Remove "${book.title}" from your library?`)) return
+    if (!confirm(t('bookDetail.confirmRemove', { title: book.title }))) return
     try {
       await booksApi.delete(id)
       navigate('/library')
     } catch {
-      alert('Failed to delete book')
+      alert(t('bookDetail.failedDelete'))
     }
   }
 
@@ -65,7 +67,7 @@ export default function BookDetail() {
       setBook(data)
       setPageInput(data.currentPage ?? '')
     } catch {
-      alert('Failed to update')
+      alert(t('bookDetail.failedUpdate'))
     } finally {
       setActionLoading(null)
     }
@@ -81,26 +83,25 @@ export default function BookDetail() {
   function renderQuickActions() {
     const s = book.status
     const busy = (lbl) => actionLoading === lbl
-
     const today = new Date().toISOString().split('T')[0]
 
     if (s === 0) return (
       <div className="card p-5 space-y-3">
-        <p className="section-label">Quick Actions</p>
+        <p className="section-label">{t('bookDetail.quickActions')}</p>
         <button
           onClick={() => quickUpdate({ status: 1, dateStarted: today }, 'start')}
           disabled={!!actionLoading}
           className="btn-primary w-full"
         >
           {busy('start') ? <Loader2 size={15} className="animate-spin" /> : <PlayCircle size={15} />}
-          Start Reading
+          {t('bookDetail.startReading')}
         </button>
       </div>
     )
 
     if (s === 1) return (
       <div className="card p-5 space-y-3">
-        <p className="section-label">Quick Actions</p>
+        <p className="section-label">{t('bookDetail.quickActions')}</p>
         <button
           onClick={() => quickUpdate({ status: 2, dateFinished: today, currentPage: book.pageCount ?? book.currentPage }, 'finish')}
           disabled={!!actionLoading}
@@ -109,7 +110,7 @@ export default function BookDetail() {
                      hover:bg-[#34d399]/20 transition-all duration-150 disabled:opacity-40"
         >
           {busy('finish') ? <Loader2 size={15} className="animate-spin" /> : <CheckCircle2 size={15} />}
-          Mark as Finished
+          {t('bookDetail.markFinished')}
         </button>
         <button
           onClick={() => quickUpdate({ status: 3 }, 'abandon')}
@@ -119,21 +120,18 @@ export default function BookDetail() {
                      hover:bg-[#f87171]/15 transition-all duration-150 disabled:opacity-40"
         >
           {busy('abandon') ? <Loader2 size={15} className="animate-spin" /> : <XCircle size={15} />}
-          Abandon
+          {t('bookDetail.abandon')}
         </button>
       </div>
     )
 
     if (s === 2) return (
       <div className="card p-5 space-y-3">
-        <p className="section-label">Quick Actions</p>
+        <p className="section-label">{t('bookDetail.quickActions')}</p>
         {!book.rating && (
           <div>
-            <p className="text-xs text-ink-muted mb-2">Rate this book</p>
-            <StarRating
-              value={book.rating}
-              onChange={(v) => quickUpdate({ rating: v }, 'rate')}
-            />
+            <p className="text-xs text-ink-muted mb-2">{t('bookDetail.rateThis')}</p>
+            <StarRating value={book.rating} onChange={(v) => quickUpdate({ rating: v }, 'rate')} />
           </div>
         )}
         <button
@@ -142,28 +140,28 @@ export default function BookDetail() {
           className="btn-secondary w-full"
         >
           {busy('reread') ? <Loader2 size={15} className="animate-spin" /> : <RefreshCw size={15} />}
-          Read Again
+          {t('bookDetail.readAgain')}
         </button>
       </div>
     )
 
     if (s === 3) return (
       <div className="card p-5 space-y-3">
-        <p className="section-label">Quick Actions</p>
+        <p className="section-label">{t('bookDetail.quickActions')}</p>
         <button
           onClick={() => quickUpdate({ status: 1, dateStarted: book.dateStarted ?? today }, 'resume')}
           disabled={!!actionLoading}
           className="btn-primary w-full"
         >
           {busy('resume') ? <Loader2 size={15} className="animate-spin" /> : <RotateCcw size={15} />}
-          Resume Reading
+          {t('bookDetail.resumeReading')}
         </button>
         <button
           onClick={() => quickUpdate({ status: 0 }, 'wishlist')}
           disabled={!!actionLoading}
           className="btn-secondary w-full"
         >
-          Move to Wishlist
+          {t('bookDetail.moveToWishlist')}
         </button>
       </div>
     )
@@ -186,15 +184,12 @@ export default function BookDetail() {
   return (
     <Layout>
       <div className="animate-fade-in">
-        {/* Back */}
         <button onClick={() => navigate('/library')} className="btn-ghost mb-6 -ml-2">
-          <ArrowLeft size={16} /> Back to Library
+          <ArrowLeft size={16} /> {t('bookDetail.back')}
         </button>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Left — Cover & Actions */}
           <div className="lg:col-span-1 space-y-5">
-            {/* Cover */}
             <div className="card overflow-hidden">
               <div className="aspect-[2/3] bg-bg-hover flex items-center justify-center relative">
                 {book.coverUrl ? (
@@ -214,23 +209,19 @@ export default function BookDetail() {
               </div>
             </div>
 
-            {/* Quick Actions */}
             {renderQuickActions()}
 
-            {/* Edit / Delete */}
             <div className="space-y-2">
               <button onClick={() => navigate(`/books/${id}/edit`)} className="btn-secondary w-full">
-                <Edit3 size={15} /> Edit Book
+                <Edit3 size={15} /> {t('bookDetail.edit')}
               </button>
               <button onClick={handleDelete} className="btn-danger w-full">
-                <Trash2 size={15} /> Remove from Library
+                <Trash2 size={15} /> {t('bookDetail.remove')}
               </button>
             </div>
           </div>
 
-          {/* Right — Details */}
           <div className="lg:col-span-2 space-y-6">
-            {/* Title block */}
             <div>
               <div className="flex items-start justify-between gap-4 mb-2">
                 <h1 className="text-3xl font-semibold text-ink-primary leading-tight">{book.title}</h1>
@@ -247,13 +238,12 @@ export default function BookDetail() {
               </div>
             </div>
 
-            {/* Progress bar */}
             {book.status === 1 && (
               <div className="card p-5">
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2">
                     <BookOpen size={14} className="text-[#38bdf8]" />
-                    <span className="text-sm font-medium text-ink-primary">Reading Progress</span>
+                    <span className="text-sm font-medium text-ink-primary">{t('bookDetail.progress')}</span>
                   </div>
                   {progress != null && (
                     <span className="text-sm font-semibold text-[#38bdf8]">{progress}%</span>
@@ -270,7 +260,7 @@ export default function BookDetail() {
                 <div className="flex items-center gap-2">
                   {pageEditing ? (
                     <>
-                      <span className="text-xs text-ink-muted">Page</span>
+                      <span className="text-xs text-ink-muted">{t('bookDetail.page')}</span>
                       <input
                         autoFocus
                         type="number"
@@ -281,9 +271,9 @@ export default function BookDetail() {
                         onKeyDown={(e) => { if (e.key === 'Enter') handlePageSave(); if (e.key === 'Escape') setPageEditing(false) }}
                         className="w-20 bg-bg-hover border border-accent/50 rounded-lg px-2 py-1 text-xs text-ink-primary focus:outline-none focus:border-accent"
                       />
-                      {book.pageCount && <span className="text-xs text-ink-muted">of {book.pageCount}</span>}
-                      <button onClick={handlePageSave} className="text-xs text-accent hover:text-accent-hover font-medium ml-1">Save</button>
-                      <button onClick={() => setPageEditing(false)} className="text-xs text-ink-muted hover:text-ink-secondary">Cancel</button>
+                      {book.pageCount && <span className="text-xs text-ink-muted">{t('bookDetail.of')} {book.pageCount}</span>}
+                      <button onClick={handlePageSave} className="text-xs text-accent hover:text-accent-hover font-medium ml-1">{t('bookDetail.save')}</button>
+                      <button onClick={() => setPageEditing(false)} className="text-xs text-ink-muted hover:text-ink-secondary">{t('bookDetail.cancel')}</button>
                     </>
                   ) : (
                     <button
@@ -292,8 +282,8 @@ export default function BookDetail() {
                     >
                       <span>
                         {book.currentPage
-                          ? `Page ${book.currentPage}${book.pageCount ? ` of ${book.pageCount}` : ''}`
-                          : 'Update current page'}
+                          ? `${t('bookDetail.page')} ${book.currentPage}${book.pageCount ? ` ${t('bookDetail.of')} ${book.pageCount}` : ''}`
+                          : t('bookDetail.updatePage')}
                       </span>
                       <Edit3 size={10} className="opacity-0 group-hover:opacity-100 transition-opacity" />
                     </button>
@@ -302,32 +292,29 @@ export default function BookDetail() {
               </div>
             )}
 
-            {/* Description */}
             {book.description && (
               <div className="card p-6">
-                <h2 className="section-label mb-3">Description</h2>
+                <h2 className="section-label mb-3">{t('bookDetail.description')}</h2>
                 <p className="text-sm text-ink-secondary leading-relaxed">{book.description}</p>
               </div>
             )}
 
-            {/* Details */}
             <div className="card p-6">
-              <h2 className="section-label mb-2">Details</h2>
+              <h2 className="section-label mb-2">{t('bookDetail.details')}</h2>
               <div className="divide-y divide-bg-border">
-                <DetailRow icon={BookOpen} label="Pages" value={book.pageCount ? `${book.pageCount} pages` : null} />
-                <DetailRow icon={Hash} label="ISBN" value={book.isbn} />
-                <DetailRow icon={Tag} label="Genre" value={book.genre} />
-                <DetailRow icon={Calendar} label="Added" value={formatDate(book.dateAdded)} />
-                <DetailRow icon={Calendar} label="Started Reading" value={formatDate(book.dateStarted)} />
-                <DetailRow icon={Calendar} label="Finished" value={formatDate(book.dateFinished)} />
+                <DetailRow icon={BookOpen} label={t('bookDetail.detailPages')} value={book.pageCount ? `${book.pageCount}` : null} />
+                <DetailRow icon={Hash} label={t('bookDetail.detailISBN')} value={book.isbn} />
+                <DetailRow icon={Tag} label={t('bookDetail.detailGenre')} value={book.genre} />
+                <DetailRow icon={Calendar} label={t('bookDetail.detailAdded')} value={formatDate(book.dateAdded)} />
+                <DetailRow icon={Calendar} label={t('bookDetail.detailStarted')} value={formatDate(book.dateStarted)} />
+                <DetailRow icon={Calendar} label={t('bookDetail.detailFinished')} value={formatDate(book.dateFinished)} />
               </div>
             </div>
 
-            {/* Notes */}
             {book.notes && (
               <div className="card p-6">
                 <h2 className="section-label mb-3 flex items-center gap-2">
-                  <FileText size={12} /> Notes
+                  <FileText size={12} /> {t('bookDetail.notes')}
                 </h2>
                 <p className="text-sm text-ink-secondary leading-relaxed whitespace-pre-wrap">{book.notes}</p>
               </div>
